@@ -14,14 +14,8 @@ use serde_utils;
 // regulations for the United States Children’s Online Privacy Protection Act (“COPPA”).
 #[derive(Serialize, Deserialize, Debug, Clone, PartialEq)]
 pub struct Regulations {
-    // Flag indicating if this request is subject to the COPPA
-    // regulations established by the USA FTC, where 0 = no, 1 = yes.
-    #[serde(
-        skip_serializing_if = "serde_utils::is_false",
-        serialize_with = "serde_utils::bool_to_u8",
-        deserialize_with = "serde_utils::u8_to_bool"
-    )]
-    pub coppa: bool,
+    #[serde(default)]
+    pub coppa: u8,
 
     // Placeholder for exchange-specific extensions to OpenRTB.
     #[serde(skip_serializing_if = "Option::is_none")]
@@ -36,11 +30,11 @@ mod tests {
     #[test]
     fn serialization_skip_fields() {
         let r = Regulations {
-            coppa: false,
+            coppa: 0,
             ext: None,
         };
 
-        let expected = r#"{}"#;
+        let expected = r#"{"coppa":0}"#;
         let serialized = serde_json::to_string(&r).unwrap();
 
         assert_eq!(expected, serialized)
